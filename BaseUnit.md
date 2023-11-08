@@ -1,47 +1,46 @@
-# BaseUnit
+### `BaseUnit` Class Documentation
 
-## Description
+The `BaseUnit` class represents a fundamental entity in the game, encompassing all stats and behaviors common to units. It is designed to be extendable and is integrated with Unity's MonoBehaviour to allow for easy use within the Unity Editor.
 
-`BaseUnit` is a MonoBehaviour class in Unity, serving as a base class for game units. It holds essential data and functionality that all units in the game share, including stats, faction alignment, and occupied tiles. The class also manages the unit's abilities to perform attacks and modify its stats.
+#### Fields and Properties
 
-## Fields
+- `UnitName`: The name of the unit.
+- `OccupiedTile`: Reference to the tile that the unit currently occupies.
+- `Faction`: The faction to which the unit belongs.
+- `TakenActions`: Flag indicating whether the unit has taken its actions.
+- `AvailableAttacks`: List of available attacks that the unit can perform.
+- `MaxStatValue`: (constant) The maximum value any stat can have.
+- `MinStatValue`: (constant) The minimum value any stat can have.
+- `BaseMovement`, `BaseHealth`, etc.: Serialized fields representing the base stats of the unit at its current level. They are set in the Unity Editor for playtesting and balancing.
+- `CurrentMovement`, `CurrentHealth`, etc.: Properties representing the current stats of the unit. These are private and can only be modified through the provided methods.
 
-- `string UnitName`: The name of the unit.
-- `Tile OccupiedTile`: A reference to the Tile object that the unit currently occupies.
-- `Faction Faction`: The faction to which the unit belongs, utilizing the `Faction` enum.
-- `bool TakenActions`: A flag indicating whether the unit has already taken actions this turn.
-- `List<Attack> AvailableAttacks`: A list of `Attack` objects that represent the attacks this unit can perform.
+#### Events
 
-### Base Stats (Private)
+- `OnHealthChanged`: Invoked when the unit's health changes.
+- `OnStatsChanged`: Invoked when any of the unit's stats change.
 
-- `int _baseMovement`, `int _baseHealth`, `int _basePsyche`, etc.: These fields hold the base stats for the unit, such as movement, health, psyche, strength, ego, grit, resilience, accuracy, evasion, and action points (AP).
+#### Methods
 
-### Current Stats (Serialized Private with Public Accessors)
+- `ResetCurrentStats()`: Resets the current stats to the base stats.
+- `ModifyMovement(int amount)`, `ModifyHealth(int amount)`, etc.: Methods to modify the unit's stats. These ensure that the unit's stats remain within defined limits and invoke the appropriate events when changes occur.
+- `InitializeBaseStats(int movement, int health, int psyche, int strength, int ego, int grit, int resilience, int accuracy, int evasion, int ap)`: A private helper method to initialize the base stats of the unit. It's not currently being called but can be utilized for initializing stats programmatically or through data-driven methods.
 
-- These fields hold the current stats of the unit, mirroring the base stats fields but allowing for modification during gameplay (e.g., `_currentHealth`, `_currentStrength`).
-- Each current stat field has a public getter for external access without a setter, enforcing encapsulation and control over stat modifications.
+#### Usage
 
-## Methods
+To use the `BaseUnit`, attach it to a GameObject in your Unity scene. Set the base stats in the Unity Editor or by calling `InitializeBaseStats()` from another script during the setup phase of your game.
 
-- `void ModifyMovement(int amount)`, `void ModifyHealth(int amount)`, etc.: These methods allow for the modification of the unit's stats, ensuring values remain within valid ranges (0 to a max, using `Mathf.Clamp`). This approach to modifying stats is chosen over a more generic method to improve code readability and reduce the potential for errors.
+Modify stats during gameplay using the `ModifyX` methods, where `X` is the name of the stat. For example, to increase health, call `ModifyHealth(amount)`. Listeners can be added to `OnHealthChanged` and `OnStatsChanged` to perform additional logic whenever these stats change, such as updating UI elements or triggering game events.
 
-## Usage
+#### Notes
 
-Instances of `BaseUnit` or its subclasses are attached to unit GameObjects in the game. The class provides methods to change unit stats, check and update the unit's actions, and handle interactions with other units and the game board.
+- While the `BaseUnit` class itself is complete, it does not contain any Unity `MonoBehaviour` event methods like `Start` or `Update`. Integration into the game's update cycle is needed to make use of the functionality provided.
+- The event system provided in this class is very simple. Depending on the needs of the game, you may need a more complex event system or message bus to handle various interactions between units and the game state.
+- Exception handling is not currently implemented. Depending on how the rest of the game is structured, you might want to add try/catch blocks or other error handling mechanisms, especially around stat modification and event invocation.
 
-## Notes
+#### Extensibility
 
-- The commented-out `PerformAttack` method suggests a design where attacks could be performed by name, but this functionality appears to be disabled or deprecated.
-- The class intentionally avoids a generic `ModifyStat` method for the sake of clearer, more understandable method calls.
-- The action points (AP) are capped at twice the base value, likely to prevent unlimited accumulation of AP.
+The `BaseUnit` class is designed to be the base class for all units in the game. Specific unit types should inherit from `BaseUnit` and add functionality specific to their behaviors and abilities.
 
-## Unity Editor Configurations
+---
 
-In the Unity Editor, instances of `BaseUnit` can be configured by:
-
-- Assigning a unique `UnitName`.
-- Setting the `OccupiedTile` to link the unit with a position on the game map.
-- Choosing the unit's `Faction` from the defined enum values.
-- Adding `Attack` objects to the `AvailableAttacks` list to define what attacks the unit can perform.
-
-Note: The current stat fields are serialized but private, so they would be visible but not editable directly in the inspector. Modifications to these stats should be made through the provided methods or through initialization processes in scripts.
+This documentation should be placed in the same script file above the `BaseUnit` class definition for easy reference by anyone working with the code. Remember to keep it updated as the class evolves over time to reflect any changes or additions to the class functionality.
