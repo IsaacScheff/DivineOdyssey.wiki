@@ -1,4 +1,4 @@
-### `BaseUnit` 
+# BaseUnit 
 
 The `BaseUnit` class represents a fundamental entity in the game, encompassing all stats and behaviors common to units. It is designed to be extendable and is integrated with Unity's MonoBehaviour to allow for easy use within the Unity Editor.
 
