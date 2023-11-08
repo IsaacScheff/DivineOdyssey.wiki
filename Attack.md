@@ -1,4 +1,4 @@
-# Attack.cs Documentation
+# Attack
 
 ## Overview
 `Attack` is an abstract base class representing a combat action in the game. It defines the framework for all specific attack types and handles the execution of these attacks, including calculating damage and applying it to the defender.
