@@ -1,52 +1,36 @@
-# Update currently in progress
-# Attack
+# Attack.cs Documentation
 
-## Description
-
-`Attack` is an abstract class that defines the framework and common functionality for different types of attacks within the game. This class holds the shared properties and methods required for a basic attack and is intended to be subclassed to create specific attacks with unique behaviors.
+## Overview
+`Attack` is an abstract base class representing a combat action in the game. It defines the framework for all specific attack types and handles the execution of these attacks, including calculating damage and applying it to the defender.
 
 ## Properties
+Each attack has the following abstract properties which are to be implemented by derived classes:
+- `Name`: The name of the attack.
+- `Range`: How far the attack can reach.
+- `HitChance`: The base chance of the attack to hit the target.
+- `CritChance`: The chance of the attack to critically hit for additional damage.
+- `Damage`: The base damage of the attack.
+- `CritMultiplier`: The multiplier applied to the damage on a critical hit.
+- `CostAP`: The action points required to execute the attack.
 
-- `Name`: An abstract string property to hold the name of the attack. It must be overridden in subclasses.
-- `range`: An integer representing the range of the attack.
-- `hitChance`: An integer representing the chance to hit the target.
-- `critChance`: An integer representing the chance to deal a critical hit.
-- `damage`: An integer representing the base damage of the attack.
-- `critMulti`: An integer representing the multiplier for critical damage.
-- `costAP`: An integer representing the action points required to perform the attack.
+Public read-only properties provide access to these protected members from outside the class.
+
+## Events
+- `AttackExecuted`: An event that is raised when an attack is executed, passing an `AttackEventArgs` object which contains details about the attack execution, including the attacker, defender, damage dealt, whether it was a hit, and which attack was used.
 
 ## Methods
-
-- `Target(BaseUnit attacker)`: An abstract method that defines how the target is determined. Must be implemented in subclasses.
-- `Execute()`: An abstract method that executes the attack. Must be implemented in subclasses.
-- `HighlightAttacks(List<Tile> list)`: A method that highlights tiles where an attack can be executed.
-- `UseAP(BaseUnit attacker)`: A method that decreases the attacker's action points by the attack's AP cost.
+- `Target(BaseUnit attacker, GridManager gridManager)`: Abstract method to determine the valid targets for an attack based on the attacker's position and the range of the attack.
+- `Execute(BaseUnit attacker, BaseUnit defender, AttackManager attackManager)`: Abstract method that executes the attack, applying damage to the defender if hit, and invokes the `AttackExecuted` event.
+- `HighlightAttacks(List<Tile> list)`: Highlights the tiles that can be attacked. This method is marked for future relocation during the GridManager rework.
+- `UseAP(BaseUnit attacker)`: Deducts the cost in action points for executing the attack from the attacker. This method is also marked for future relocation during the UnitManager rework.
 
 ## Derived Classes
+- `Spear`: An example concrete implementation of an `Attack`. It specifies the properties of a spear attack and provides the `Target` and `Execute` methods specific to this type of attack.
 
-### AttackExample
+---
 
-An example implementation of an `Attack` that logs the usage of the attack to the debug console.
+The inclusion of events adds a significant enhancement to your design, as you now have the ability to subscribe multiple listeners to attack events, which can be used to update the UI, trigger animations, log data, etc., without tightly coupling these systems to your combat logic.
 
-#### Methods
+As you continue to refactor and improve other parts of your code (like `GridManager` and `UnitManager`), you can further leverage events to streamline interactions between different game systems, reducing dependencies and making the codebase easier to maintain and extend.
 
-- `Target(BaseUnit attacker)`: Specifies the target for the "AttackExample".
-- `Execute()`: Executes the "AttackExample" attack logic.
-
-### Spear
-
-A concrete subclass of `Attack` that represents a spear attack.
-
-#### Constructor
-
-Initializes the `Spear` attack with predefined values for range, hit chance, critical chance, damage, critical multiplier, and AP cost.
-
-#### Methods
-
-- `Target(BaseUnit attacker)`: Determines the target based on the attacker's position or other mechanics, highlights the attackable tiles, and sets the current attack and attacker in `AttackManager`.
-- `Execute()`: Executes the spear attack, calculating hit success and damage dealt, and modifying the target's health accordingly.
-
-## Notes
-
-- Other attack classes should follow the same structure as `Spear`, overriding the `Target` and `Execute` methods with attack-specific logic.
-- The `AttackManager` class appears to play a central role in coordinating attacks, determining hit success, damage calculation, and maintaining references to the current attack and attacker.
+Remember that when you move the `HighlightAttacks` and `UseAP` methods to their respective classes, you'll need to consider how they will interact with these events. For instance, you might raise an event when action points are used, so that the UI can update reactively, rather than being directly controlled by the `Attack` class.
