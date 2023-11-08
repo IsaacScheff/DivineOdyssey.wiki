@@ -1,42 +1,49 @@
 # AttackManager
 
-## Description
+## Overview
+The `AttackManager` class is a core component in the combat system of the game. It handles the logic for initiating and managing attacks between units. This class uses the Singleton pattern to ensure that only one instance of the manager exists within the game at any time.
 
-The `AttackManager` is a singleton class that facilitates the attack process between units. It stores references to the current attack, the attacker, and the target.
+## Public Properties
 
-## Singleton Pattern
-
-The class uses a singleton pattern with a public static instance accessible via `AttackManager.Instance`.
-
-## Members
-
-- `_target`: A private `Tile` which is the target of the current attack.
-- `_currentAttack`: A private `Attack` which is the attack being executed.
-- `_attacker`: A private `BaseUnit` which is the unit performing the attack.
-
-## Properties
-
-- `Target`: Public access to the target `Tile`.
-- `CurrentAttack`: Public access to the current `Attack`.
-- `Attacker`: Public access to the attacking `BaseUnit`.
+- `Target`: The `Tile` that is currently targeted for the attack.
+- `CurrentAttack`: The `Attack` that is currently being executed.
+- `Attacker`: The `BaseUnit` that is currently performing the attack.
 
 ## Methods
 
-- `Awake()`: Initializes the singleton instance.
-- `GetAttack(string name)`: Retrieves an `Attack` object by name from a static dictionary.
-- `ClearAttack()`: Clears the current attack information after an attack is completed.
-- `RollAttack(int hitChance)`: Determines if an attack hits based on hit chance.
-- `RollDamage(int attackDamage, int attackStat, int defenseStat, int critChance, int critMultiplier)`: Calculates the damage dealt by an attack, including critical hits.
+- `Awake()`: Ensures that only one instance of `AttackManager` exists in the game. If another instance is found, it is destroyed.
+- `OnDestroy()`: Unsubscribes from the current attack's `AttackExecuted` event when the `AttackManager` is destroyed, to prevent memory leaks.
+- `ClearAttack()`: Clears the current attack, target, and attacker, resetting the `AttackManager`'s state.
+- `RollAttack(int hitChance)`: Rolls to determine if an attack hits based on the provided hit chance. Returns `true` if the roll is successful.
+- `RollDamage(int attackDamage, int attackStat, int defenseStat, int critChance, int critMultiplier)`: Calculates the damage of an attack based on attack parameters and a critical hit roll.
+
+## Events
+
+- `AttackExecuted`: An event that is triggered when an attack is executed. It is used to clear the current attack state.
 
 ## Usage
 
-The `AttackManager` is used during combat to manage and execute attacks between units.
+The `AttackManager` is used to manage the flow of combat in the game. It holds references to the units involved in an attack and the specific attack that is being performed. Once an attack is executed and the `AttackExecuted` event is triggered, it cleans up by calling `ClearAttack`.
 
-## Suggestions for Improvement
+## Notes
 
-- Consider removing the static RNG (`rng`) in favor of Unity's own random number generator for consistency and potential future networking compatibility.
-- Move attack-related logic (hit chance, damage calculation) into the `Attack` class or another strategy pattern implementation to separate concerns.
-- Refactor the static dictionary of attacks to a more dynamic system, potentially allowing for data-driven attack definitions (e.g., from scriptable objects).
-- Evaluate whether the singleton pattern is necessary or if the attack logic could be component-based and localized to the units or another system.
-- Implement more sophisticated combat formulas that take into account various RPG elements like buffs, debuffs, weapon types, etc.
-- Consider creating a more detailed combat log system to track and debug attack calculations and outcomes.
+- The `AttackManager` requires careful management of event subscriptions to prevent memory leaks. Always unsubscribe from events when they are no longer needed.
+- The `RollAttack` and `RollDamage` methods are currently simple but may need to be expanded to account for more complex combat mechanics such as accuracy and evasion.
+
+## Example
+
+To initiate an attack with the `AttackManager`, you might use the following code snippet:
+
+```csharp
+// Assuming you have references to attacker, attack, and target
+AttackManager.Instance.Attacker = attacker;
+AttackManager.Instance.CurrentAttack = attack;
+AttackManager.Instance.Target = targetTile;
+
+// Execute the attack
+bool hit = AttackManager.Instance.RollAttack(attack.HitChance);
+int damage = 0;
+if (hit) {
+    damage = AttackManager.Instance.RollDamage(attack.Damage, attacker.AttackStat, target.DefenseStat, attack.CritChance, attack.CritMultiplier);
+    // Apply damage to the target
+}
