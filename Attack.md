@@ -26,11 +26,3 @@ Public read-only properties provide access to these protected members from outsi
 
 ## Derived Classes
 - `Spear`: An example concrete implementation of an `Attack`. It specifies the properties of a spear attack and provides the `Target` and `Execute` methods specific to this type of attack.
-
----
-
-The inclusion of events adds a significant enhancement to your design, as you now have the ability to subscribe multiple listeners to attack events, which can be used to update the UI, trigger animations, log data, etc., without tightly coupling these systems to your combat logic.
-
-As you continue to refactor and improve other parts of your code (like `GridManager` and `UnitManager`), you can further leverage events to streamline interactions between different game systems, reducing dependencies and making the codebase easier to maintain and extend.
-
-Remember that when you move the `HighlightAttacks` and `UseAP` methods to their respective classes, you'll need to consider how they will interact with these events. For instance, you might raise an event when action points are used, so that the UI can update reactively, rather than being directly controlled by the `Attack` class.
