@@ -40,7 +40,3 @@ Modify stats during gameplay using the `ModifyX` methods, where `X` is the name 
 #### Extensibility
 
 The `BaseUnit` class is designed to be the base class for all units in the game. Specific unit types should inherit from `BaseUnit` and add functionality specific to their behaviors and abilities.
-
----
-
-This documentation should be placed in the same script file above the `BaseUnit` class definition for easy reference by anyone working with the code. Remember to keep it updated as the class evolves over time to reflect any changes or additions to the class functionality.
