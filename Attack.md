@@ -26,3 +26,52 @@ Public read-only properties provide access to these protected members from outsi
 
 ## Derived Classes
 - `Spear`: An example concrete implementation of an `Attack`. It specifies the properties of a spear attack and provides the `Target` and `Execute` methods specific to this type of attack.
+
+```csharp
+public class Spear : Attack {
+    // Properties for encapsulation
+    protected override int Range => 1;
+    protected override int HitChance => 80;
+    protected override int CritChance => 7;
+    protected override int Damage => 10;
+    protected override int CritMultiplier => 2;
+    protected override int CostAP => 1;
+    
+    public override string Name => "Spear";
+    
+    public override void Target(BaseUnit attacker, GridManager gridManager) {
+        UnityEngine.Debug.Log($"{attacker} used spear");
+        List<Tile> tileList = gridManager.FindTargetableSquares(attacker.OccupiedTile, Range);
+        HighlightAttacks(tileList); //this will be moved during the GridManager re-work
+        AttackManager.Instance.CurrentAttack = this;
+        AttackManager.Instance.Attacker = attacker;
+    }
+
+    public override void Execute(BaseUnit attacker, BaseUnit defender, AttackManager attackManager) {
+        if(defender == null) {
+            attackManager.ClearAttack();
+            return;
+        }
+        bool isHit = attackManager.RollAttack(HitChance);
+        int damageDealt = 0;
+
+        if(isHit) {
+            damageDealt = attackManager.RollDamage(Damage, attacker.CurrentStrength, defender.CurrentGrit, CritChance, CritMultiplier);
+            attackManager.Target.OccupiedUnit.ModifyHealth(-1 * damageDealt);
+            UnityEngine.Debug.Log($"Spear hit for {damageDealt} damage");
+        } else {
+            //this else will be removed when listener added to Menu/UI Manager
+            UnityEngine.Debug.Log("Spear missed");
+        }
+
+        UseAP(attackManager.Attacker); //this will be moved during the UnitManager re-work
+        // Raise the event with the results of the attack
+        OnAttackExecuted(new AttackEventArgs {
+            Attacker = attacker,
+            Defender = defender,
+            DamageDealt = damageDealt,
+            IsHit = isHit,
+            Attack = this 
+        });
+    }
+}
