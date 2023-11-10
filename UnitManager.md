@@ -1,37 +1,34 @@
 # UnitManager
 
-## Description
+## Overview
+The `UnitManager` class in Unity is responsible for managing units (heroes and enemies) in the game. It handles unit spawning, hero selection, and action point (AP) management.
 
-The `UnitManager` is a singleton class responsible for handling unit-specific operations such as spawning heroes and enemies, selecting heroes, and displaying potential moves on the grid.
-
-## Singleton Pattern
-
-The class follows the singleton pattern with a public static instance accessible via `UnitManager.Instance`.
-
-## Members
-
-- `_units`: A private list of all `ScriptableUnit` objects loaded from resources, representing possible unit types.
-- `SelectedHero`: The currently selected `BaseHero` object.
-- `HeroMoving`: A boolean flag indicating whether a hero is currently moving.
+## Fields and Properties
+- `Instance`: Singleton instance of `UnitManager`.
+- `_units`: A list of `ScriptableUnit` objects representing available unit types in the game.
+- `OnHeroSelected`: An event that gets triggered when a hero is selected.
+- `SelectedHero`: The currently selected hero unit.
+- `HeroMoving`: A flag indicating whether the selected hero is currently moving.
 
 ## Methods
 
-- `Awake()`: Initializes the singleton instance and loads all `ScriptableUnit` objects.
-- `SpawnHeroes()`: Spawns hero units at the start of the game or when called. Currently uses random placement, intended to be replaced with set positions.
-- `SpawnEnemies()`: Spawns enemy units. Similar to `SpawnHeroes` in functionality.
-- `GetRandomUnit<T>(Faction faction)`: Returns a random unit prefab filtered by faction.
-- `SetSelectedHero(BaseHero hero)`: Sets the currently selected hero and updates the UI accordingly.
-- `ShowMoves(Tile startTile, int moves)`: Calculates and highlights all possible moves from the `startTile` based on the number of `moves` allowed.
+### Awake()
+Initializes the Singleton instance and loads all units from resources.
+
+### SetSelectedHero(BaseHero hero)
+Sets the currently selected hero and triggers the `OnHeroSelected` event.
+
+### UseAP(BaseUnit unit, int amount)
+Decreases the action points of the given unit by the specified amount.
+
+### SpawnHeroes()
+Spawns a predefined number of hero units at random spawn tiles. Currently serves as a placeholder for future development.
+
+### SpawnEnemies()
+Spawns a predefined number of enemy units at random spawn tiles, similar to `SpawnHeroes`.
+
+### GetRandomUnit<T>(Faction faction)
+Generic method to get a random unit of a specified faction.
 
 ## Usage
-
-`UnitManager` is typically used by other systems that need to interact with units, such as the `GameManager` to spawn units, or input systems to select units and display possible moves.
-
-## Suggestions for Improvement
-
-- Resources loading within `Awake` could lead to performance issues; consider lazy-loading or pre-loading during a loading screen.
-- Replace hard-coded values, such as the number of units to spawn, with configurable fields or data-driven settings.
-- It may be beneficial to create a more robust unit management system that can handle more complex scenarios, such as multiple units and different unit types.
-- Decoupling the spawning logic and game state changes could lead to a more modular and testable codebase.
-- Ensure that the `SpawnHeroes` and `SpawnEnemies` functions will handle different encounter setups gracefully.
-- Consider implementing an event-driven system for state changes to avoid direct calls to `GameManager`, promoting low coupling.
+`UnitManager` should be attached to a GameObject in the Unity scene and is used to manage unit-related functionalities, including spawning and selecting units.
