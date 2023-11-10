@@ -1,52 +1,68 @@
-# MenuManager
+Certainly! Here's an updated documentation for your `MenuManager` class in markdown format:
 
-## Description
+---
 
-The `MenuManager` is a singleton class responsible for handling UI elements related to unit actions, tile information, attack previews, and action menus in a tactical RPG game. It updates and controls various on-screen elements to reflect the current game state.
+# MenuManager Class Documentation
 
-## Singleton Pattern
+## Overview
+The `MenuManager` class in Unity is responsible for managing various aspects of the game's user interface (UI). It handles the display and updates of UI elements like hero selection, tile information, and attack options.
 
-- The class follows the singleton pattern with a public static instance accessible via `MenuManager.Instance`.
-
-## Members
-
-- `_selectedHeroObject`: GameObject representing the UI element for the selected hero.
-- `_tileObject`: GameObject for displaying information about the currently selected tile.
-- `_tileUnitObject`: GameObject for showing details of the unit on the selected tile.
-- `_tileUnitStats`: GameObject for displaying the statistics of the unit on the selected tile.
-- `_attackPreview`: GameObject for showing a preview of the potential attack's effects.
-- `_actionMenu`: GameObject for the menu displaying possible actions for a unit.
-- `_moveButton`: Button for initiating a move action.
-- `_attackButton`: Button for opening the attack options.
-- `_attackButtonPrefab`: Prefab used for generating attack buttons dynamically.
-- `_cancelButton`: Button for canceling the current action.
-- `_actionMenuAP`: GameObject for displaying the action points in the action menu.
-- `_attackButtonList`: A list for storing instances of dynamically created attack buttons.
+## Fields and Properties
+- `Instance`: A public static instance of `MenuManager` following the Singleton pattern.
+- `_selectedHeroObject`, `_tileObject`, `_tileUnitObject`, `_tileUnitStats`, `_attackPreview`, `_actionMenu`, `_moveButton`, `_attackButton`, `_attackButtonPrefab`, `_cancelButton`, `_actionMenuAP`: Serialized GameObject fields representing different UI elements and buttons in the game.
+- `_attackButtonList`: A list to keep track of active attack buttons.
+- `_attackButtonPool`: A queue used for pooling attack button GameObjects to optimize performance.
+- `_poolSize`: An integer specifying the size of the attack button pool.
 
 ## Methods
 
-- `Awake()`: Sets up the singleton instance.
-- `ShowTileInfo(Tile tile)`: Displays information about a tile and any occupying unit.
-- `ShowSelectedHero(BaseHero hero)`: Updates the UI to show the selected hero's information.
-- `ShowHeroActions(BaseHero hero)`: Displays the possible actions for a selected hero.
-- `ShowHeroAttacks(BaseHero hero)`: Generates and shows buttons for each attack available to the hero.
-- `RemoveHeroAttackButtons()`: Destroys the attack buttons from the UI.
-- `HideHeroActions()`: Hides the action buttons from the UI.
-- `MoveClicked(BaseHero hero)`: Initiates the process to show possible moves for the hero.
-- `CancelClicked()`: Resets UI elements and clears potential actions.
-- `ShowAttackPreview(Attack attack, BaseUnit target)`: Displays a preview of the selected attack against a target.
-- `RefreshAP(BaseHero hero)`: Updates the display of the hero's available action points.
+### Awake()
+Initializes the Singleton instance and calls `InitializeAttackButtonPool` to set up the object pooling for attack buttons.
+
+### InitializeAttackButtonPool()
+Creates a specified number of attack button GameObjects and stores them in the pool for later use.
+
+### Start()
+Subscribes to the `OnHeroSelected` event from `UnitManager`.
+
+### OnDestroy()
+Unsubscribes from the `OnHeroSelected` event to prevent memory leaks.
+
+### ShowTileInfo(Tile tile)
+Displays information about the selected tile. Hides the tile info UI elements if no tile is selected.
+
+### ShowSelectedHero(BaseHero hero)
+Updates the UI to show information about the selected hero. Hides relevant UI elements if no hero is selected.
+
+### ShowHeroActions(BaseHero hero)
+Displays the action menu for the selected hero, including move and attack options.
+
+### ShowHeroAttacks(BaseHero hero)
+Dynamically creates attack buttons based on the available attacks of the selected hero, fetching buttons from the object pool.
+
+### RemoveHeroAttackButtons()
+Returns all attack buttons back to the pool, deactivating them and clearing the list.
+
+### GetAttackButtonFromPool()
+Fetches an attack button from the pool. Instantiates a new button if the pool is empty.
+
+### ReturnAttackButtonToPool(GameObject button)
+Returns an attack button to the pool, deactivating it.
+
+### HideHeroActions()
+Hides the action menu buttons.
+
+### MoveClicked(BaseHero hero)
+Called when the move button is clicked, triggering the move action for the selected hero.
+
+### CancelClicked()
+Called when the cancel button is clicked, canceling the current action and resetting the UI state.
+
+### ShowAttackPreview(Attack attack, BaseUnit target)
+Displays a preview of the selected attack, including potential damage and hit chances.
+
+### RefreshAP(BaseHero hero)
+Updates the action points (AP) display for the selected hero.
 
 ## Usage
-
-The `MenuManager` should be used to control all UI related functionalities, such as showing or hiding menus, updating action points, and displaying unit and tile information.
-
-## Suggestions for Improvement
-
-- Singleton usage: Evaluate if the singleton pattern is necessary for UI management. Consider using events or a UI controller system that's not based on a singleton.
-- Dynamic UI Elements: Instead of creating and destroying GameObjects, consider pooling for the attack buttons to improve performance.
-- Event Subscriptions: Ensure that you unsubscribe from button events to prevent memory leaks and unintended behavior.
-- Separation of Concerns: Consider breaking down the `MenuManager` into more focused managers like `HUDManager`, `ActionMenuManager`, etc., to keep the classes small and focused.
-- Use of GetComponent: Cache references to components to avoid frequent calls to `GetComponent`, which is an expensive operation.
-- Consistent UI Update: Ensure that the UI elements are updated consistently and accurately reflect the state of the game.
-- Button Activation/Deactivation: Manage the button states more dynamically to better reflect the available actions for the player.
+`MenuManager` is attached to a GameObject in the Unity scene and is responsible for updating various UI components in response to game events and player interactions.
