@@ -5,7 +5,7 @@ Certainly! Here's an updated documentation for your `MenuManager` class in markd
 # MenuManager Class Documentation
 
 ## Overview
-The `MenuManager` class in Unity is responsible for managing various aspects of the game's user interface (UI). It handles the display and updates of UI elements like hero selection, tile information, and attack options.
+The `MenuManager` class is responsible for managing various aspects of the game's user interface (UI). It handles the display and updates of UI elements like hero selection, tile information, and attack options.
 
 ## Fields and Properties
 - `Instance`: A public static instance of `MenuManager` following the Singleton pattern.
