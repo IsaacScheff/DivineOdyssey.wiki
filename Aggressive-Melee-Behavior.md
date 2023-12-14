@@ -9,8 +9,7 @@ graph TD
     E --> H[Move to Target]
     H --> I[Attack Target]
     I --> B
-    F --> |Adjacent Heroes| J[Compare and Decide Which to Attack]
+    F --> |Adjacent Heroes| I
     F --> |No Adjacent Heroes| G
-    J --> K[Attack Chosen Hero]
-    K --> B
+
 ```
