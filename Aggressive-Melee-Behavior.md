@@ -8,9 +8,9 @@ graph TD
     D --> G[End Turn]
     E --> H[Move to Target]
     H --> I[Attack Target]
-    I --> G
+    I --> B
     F --> |Adjacent Heroes| J[Compare and Decide Which to Attack]
     F --> |No Adjacent Heroes| G
-    J --> K[Attack Chosen Hero] B
-    K --> G
+    J --> K[Attack Chosen Hero]
+    K --> B
 ```
