@@ -11,6 +11,6 @@ graph TD
     I --> G
     F --> |Adjacent Heroes| J[Compare and Decide Which to Attack]
     F --> |No Adjacent Heroes| G
-    J --> K[Attack Chosen Hero]
+    J --> K[Attack Chosen Hero] B
     K --> G
 ```
