@@ -1,3 +1,4 @@
+```mermaid
 graph TD
     A[Start] --> B[Check AP]
     B --> |More than 1 AP| C[Find Possible Targets]
@@ -12,3 +13,4 @@ graph TD
     F --> |No Adjacent Heroes| G
     J --> K[Attack Chosen Hero]
     K --> G
+```
